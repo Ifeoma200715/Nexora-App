@@ -7,10 +7,7 @@ import '../theme/nexora_theme.dart';
 /// Collaborative stage supporting freehand whiteboard, live typed explanation,
 /// lecture slide deck, and WebRTC screen capture.
 class WhiteboardStage extends StatefulWidget {
-  const WhiteboardStage({
-    super.key,
-    required this.controller,
-  });
+  const WhiteboardStage({super.key, required this.controller});
 
   final ClassroomSessionController controller;
 
@@ -25,8 +22,9 @@ class _WhiteboardStageState extends State<WhiteboardStage> {
   @override
   void initState() {
     super.initState();
-    _notesController =
-        TextEditingController(text: widget.controller.typedExplanation);
+    _notesController = TextEditingController(
+      text: widget.controller.typedExplanation,
+    );
   }
 
   @override
@@ -58,7 +56,10 @@ class _WhiteboardStageState extends State<WhiteboardStage> {
           const Divider(height: 1, color: NexoraColors.navyCardBorder),
           Expanded(
             child: switch (c.stageMode) {
-              PresentationStageMode.whiteboard => _buildWhiteboardBody(c, canEdit),
+              PresentationStageMode.whiteboard => _buildWhiteboardBody(
+                c,
+                canEdit,
+              ),
               PresentationStageMode.slides => _buildSlidesBody(c, canEdit),
               PresentationStageMode.screenShare => _buildScreenShareBody(c),
               PresentationStageMode.none => const SizedBox.shrink(),
@@ -69,10 +70,7 @@ class _WhiteboardStageState extends State<WhiteboardStage> {
     );
   }
 
-  Widget _buildWhiteboardBody(
-    ClassroomSessionController c,
-    bool canEdit,
-  ) {
+  Widget _buildWhiteboardBody(ClassroomSessionController c, bool canEdit) {
     const colors = [
       Color(0xFF38BDF8),
       Color(0xFFFFFFFF),
@@ -133,8 +131,10 @@ class _WhiteboardStageState extends State<WhiteboardStage> {
               ),
               if (c.isLecturerTyping)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: NexoraColors.deepPurple.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(8),
@@ -293,8 +293,9 @@ class _WhiteboardStageState extends State<WhiteboardStage> {
               ),
               const Spacer(),
               OutlinedButton.icon(
-                onPressed:
-                    canEdit && c.currentSlideIndex > 0 ? c.previousSlide : null,
+                onPressed: canEdit && c.currentSlideIndex > 0
+                    ? c.previousSlide
+                    : null,
                 icon: const Icon(Icons.chevron_left, size: 18),
                 label: const Text('Prev'),
               ),
@@ -379,25 +380,30 @@ class _StageHeader extends StatelessWidget {
                   _ModeTab(
                     label: 'Whiteboard',
                     selected:
-                        controller.stageMode == PresentationStageMode.whiteboard,
-                    onTap: () => controller
-                        .openPresentationStage(PresentationStageMode.whiteboard),
+                        controller.stageMode ==
+                        PresentationStageMode.whiteboard,
+                    onTap: () => controller.openPresentationStage(
+                      PresentationStageMode.whiteboard,
+                    ),
                   ),
                   const SizedBox(width: 6),
                   _ModeTab(
                     label: 'Slides',
                     selected:
                         controller.stageMode == PresentationStageMode.slides,
-                    onTap: () => controller
-                        .openPresentationStage(PresentationStageMode.slides),
+                    onTap: () => controller.openPresentationStage(
+                      PresentationStageMode.slides,
+                    ),
                   ),
                   const SizedBox(width: 6),
                   _ModeTab(
                     label: 'Screen Share',
-                    selected: controller.stageMode ==
+                    selected:
+                        controller.stageMode ==
                         PresentationStageMode.screenShare,
                     onTap: () => controller.openPresentationStage(
-                        PresentationStageMode.screenShare),
+                      PresentationStageMode.screenShare,
+                    ),
                   ),
                 ],
               ),
@@ -518,20 +524,14 @@ class _DrawingCanvas extends StatelessWidget {
 }
 
 class _WhiteboardPainter extends CustomPainter {
-  const _WhiteboardPainter({
-    required this.strokes,
-    required this.activeStroke,
-  });
+  const _WhiteboardPainter({required this.strokes, required this.activeStroke});
 
   final List<WhiteboardStroke> strokes;
   final WhiteboardStroke? activeStroke;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final all = [
-      ...strokes,
-      if (activeStroke != null) activeStroke!,
-    ];
+    final all = [...strokes, if (activeStroke != null) activeStroke!];
 
     for (final stroke in all) {
       if (stroke.points.isEmpty) continue;
@@ -551,7 +551,8 @@ class _WhiteboardPainter extends CustomPainter {
         continue;
       }
 
-      final path = Path()..moveTo(stroke.points.first.dx, stroke.points.first.dy);
+      final path = Path()
+        ..moveTo(stroke.points.first.dx, stroke.points.first.dy);
       for (var i = 1; i < stroke.points.length; i++) {
         path.lineTo(stroke.points[i].dx, stroke.points[i].dy);
       }
@@ -592,18 +593,18 @@ class _LiveExplanationPane extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(
-                Icons.notes,
-                size: 16,
-                color: NexoraColors.electricPurple,
-              ),
+              Icon(Icons.notes, size: 16, color: NexoraColors.electricPurple),
               SizedBox(width: 6),
-              Text(
-                'Live Explanation & Notes',
-                style: TextStyle(
-                  color: NexoraColors.textPrimary,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  'Live Explanation & Notes',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: NexoraColors.textPrimary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -622,8 +623,7 @@ class _LiveExplanationPane extends StatelessWidget {
                       height: 1.4,
                     ),
                     decoration: const InputDecoration(
-                      hintText:
-                          'Type formulas, definitions, or live code explanations...',
+                      hintText: 'Type formulas, definitions, or live code explanations...',
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,

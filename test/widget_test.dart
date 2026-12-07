@@ -188,121 +188,129 @@ void main() {
         reminderMinutesBefore: 15,
       );
       expect(store.upcomingMeetings().any((m) => m.id == meeting.id), isTrue);
-      expect(store.dueReminderMeetings().any((m) => m.id == meeting.id), isTrue);
+      expect(
+        store.dueReminderMeetings().any((m) => m.id == meeting.id),
+        isTrue,
+      );
     });
   });
 
   group('ClassroomSessionController intelligent behaviour', () {
-    test('typing explanation focuses stage without changing speech or camera',
-        () async {
-      final media = FakeClassroomMediaService();
-      const user = UserProfile(
-        id: 'lec_1',
-        name: 'Dr. Cole',
-        email: 'cole@nexora.edu',
-        department: 'CS',
-        role: UserRole.lecturer,
-      );
-      final meeting = ClassMeeting(
-        id: 'm1',
-        title: 'Distributed Consensus',
-        groupId: 'g1',
-        groupName: 'CSC 401',
-        hostName: 'Dr. Cole',
-        scheduledAt: DateTime.now(),
-        durationMinutes: 60,
-      );
-      final controller = ClassroomSessionController(
-        meeting: meeting,
-        localUser: user,
-        mediaService: media,
-        groupMembers: const [
-          GroupMember(
-            id: 'stu_1',
-            name: 'Chinedu',
-            email: 'c@nexora.edu',
-            role: UserRole.student,
-          ),
-        ],
-      );
+    test(
+      'typing explanation focuses stage without changing speech or camera',
+      () async {
+        final media = FakeClassroomMediaService();
+        const user = UserProfile(
+          id: 'lec_1',
+          name: 'Dr. Cole',
+          email: 'cole@nexora.edu',
+          department: 'CS',
+          role: UserRole.lecturer,
+        );
+        final meeting = ClassMeeting(
+          id: 'm1',
+          title: 'Distributed Consensus',
+          groupId: 'g1',
+          groupName: 'CSC 401',
+          hostName: 'Dr. Cole',
+          scheduledAt: DateTime.now(),
+          durationMinutes: 60,
+        );
+        final controller = ClassroomSessionController(
+          meeting: meeting,
+          localUser: user,
+          mediaService: media,
+          groupMembers: const [
+            GroupMember(
+              id: 'stu_1',
+              name: 'Chinedu',
+              email: 'c@nexora.edu',
+              role: UserRole.student,
+            ),
+          ],
+        );
 
-      await controller.initializeClassroomMedia();
-      await controller.toggleCamera();
-      expect(controller.isCameraOn, isFalse);
+        await controller.initializeClassroomMedia();
+        await controller.toggleCamera();
+        expect(controller.isCameraOn, isFalse);
 
-      // Mute lecturer mic and verify typing does NOT detect speech or re-enable camera.
-      await controller.toggleMicrophone();
-      expect(controller.isMicMuted, isTrue);
-      final speakerBeforeTyping = controller.activeSpeakerId;
+        // Mute lecturer mic and verify typing does NOT detect speech or re-enable camera.
+        await controller.toggleMicrophone();
+        expect(controller.isMicMuted, isTrue);
+        final speakerBeforeTyping = controller.activeSpeakerId;
 
-      controller.updateTypedExplanation('Paxos phase 1 prepare(n)');
+        controller.updateTypedExplanation('Paxos phase 1 prepare(n)');
 
-      expect(controller.isStageFocused, isTrue);
-      expect(controller.stageMode, PresentationStageMode.whiteboard);
-      expect(controller.isLecturerTyping, isTrue);
-      expect(controller.activeSpeakerId, speakerBeforeTyping);
-      expect(controller.isCameraOn, isFalse);
+        expect(controller.isStageFocused, isTrue);
+        expect(controller.stageMode, PresentationStageMode.whiteboard);
+        expect(controller.isLecturerTyping, isTrue);
+        expect(controller.activeSpeakerId, speakerBeforeTyping);
+        expect(controller.isCameraOn, isFalse);
 
-      controller.dispose();
-    });
+        controller.dispose();
+      },
+    );
 
-    test('lecturer speaks -> main stage; lecturer mutes students cleanly',
-        () async {
-      final media = FakeClassroomMediaService();
-      const user = UserProfile(
-        id: 'lec_1',
-        name: 'Dr. Cole',
-        email: 'cole@nexora.edu',
-        department: 'CS',
-        role: UserRole.lecturer,
-      );
-      final meeting = ClassMeeting(
-        id: 'm1',
-        title: 'Architecture Review',
-        groupId: 'g1',
-        groupName: 'SEN 304',
-        hostName: 'Dr. Cole',
-        scheduledAt: DateTime.now(),
-        durationMinutes: 60,
-      );
-      final controller = ClassroomSessionController(
-        meeting: meeting,
-        localUser: user,
-        mediaService: media,
-        groupMembers: const [
-          GroupMember(
-            id: 'stu_1',
-            name: 'Zainab',
-            email: 'z@nexora.edu',
-            role: UserRole.student,
-          ),
-        ],
-      );
-      await controller.initializeClassroomMedia();
+    test(
+      'lecturer speaks -> main stage; lecturer mutes students cleanly',
+      () async {
+        final media = FakeClassroomMediaService();
+        const user = UserProfile(
+          id: 'lec_1',
+          name: 'Dr. Cole',
+          email: 'cole@nexora.edu',
+          department: 'CS',
+          role: UserRole.lecturer,
+        );
+        final meeting = ClassMeeting(
+          id: 'm1',
+          title: 'Architecture Review',
+          groupId: 'g1',
+          groupName: 'SEN 304',
+          hostName: 'Dr. Cole',
+          scheduledAt: DateTime.now(),
+          durationMinutes: 60,
+        );
+        final controller = ClassroomSessionController(
+          meeting: meeting,
+          localUser: user,
+          mediaService: media,
+          groupMembers: const [
+            GroupMember(
+              id: 'stu_1',
+              name: 'Zainab',
+              email: 'z@nexora.edu',
+              role: UserRole.student,
+            ),
+          ],
+        );
+        await controller.initializeClassroomMedia();
 
-      // Unmute student and set as active speaker.
-      await controller.toggleParticipantMuteByLecturer('stu_1');
-      controller.setActiveSpeaker('stu_1');
-      expect(controller.mainStageParticipant.id, 'stu_1');
+        // Unmute student and set as active speaker.
+        await controller.toggleParticipantMuteByLecturer('stu_1');
+        controller.setActiveSpeaker('stu_1');
+        expect(controller.mainStageParticipant.id, 'stu_1');
 
-      // Lecturer speaks again -> lecturer becomes prominent main view.
-      controller.setActiveSpeaker('lec_1');
-      expect(controller.mainStageParticipant.id, 'lec_1');
+        // Lecturer speaks again -> lecturer becomes prominent main view.
+        controller.setActiveSpeaker('lec_1');
+        expect(controller.mainStageParticipant.id, 'lec_1');
 
-      // Mute all students mutes student mic.
-      controller.muteAllStudents();
-      expect(
-        controller.participants.firstWhere((p) => p.id == 'stu_1').isMicMuted,
-        isTrue,
-      );
+        // Mute all students mutes student mic.
+        controller.muteAllStudents();
+        expect(
+          controller.participants.firstWhere((p) => p.id == 'stu_1').isMicMuted,
+          isTrue,
+        );
 
-      controller.dispose();
-    });
+        controller.dispose();
+      },
+    );
   });
 
   group('Nexora widget flows', () {
-    testWidgets('renders dashboard sections and navigates across all 4 tabs',
-        (tester) async {
+    testWidgets('renders dashboard sections and navigates across all 4 tabs', (
+      tester,
+    ) async {
       final store = NexoraStore();
       await tester.pumpWidget(
         NexoraApp(
@@ -314,6 +322,11 @@ void main() {
 
       expect(find.text('My Groups'), findsOneWidget);
       expect(find.text('Create Group'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Upcoming Meetings'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Upcoming Meetings'), findsOneWidget);
       expect(find.text('Schedule Meeting'), findsOneWidget);
 
@@ -335,8 +348,9 @@ void main() {
       expect(find.text('Classroom Role Mode'), findsOneWidget);
     });
 
-    testWidgets('classroom opens with controls, view switch, and whiteboard',
-        (tester) async {
+    testWidgets('classroom opens with controls, view switch, and whiteboard', (
+      tester,
+    ) async {
       final meeting = ClassMeeting(
         id: 'mtg_test',
         title: 'Nexora Live Demo',

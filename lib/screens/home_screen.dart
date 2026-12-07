@@ -171,7 +171,7 @@ class HomeScreen extends StatelessWidget {
                 subtitle: '${upcoming.length} scheduled sessions',
                 action: OutlinedButton.icon(
                   onPressed: () => showScheduleMeetingSheet(context, store),
-                  icon: const Icon(Icons.calendar_add_on_outlined, size: 18),
+                  icon: const Icon(Icons.calendar_month_outlined, size: 18),
                   label: const Text('Schedule Meeting'),
                 ),
               ),
